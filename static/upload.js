@@ -1,5 +1,6 @@
 const form = document.querySelector("#visit");
 const photos = document.querySelector("#photos");
+const picker = document.querySelector(".picker");
 const fileList = document.querySelector("#file-list");
 const error = document.querySelector("#error");
 const submit = document.querySelector("#submit");
@@ -7,6 +8,7 @@ const receipt = document.querySelector("#receipt");
 const returnCode = document.querySelector("#return-code");
 const receiptCode = document.querySelector("#receipt-code");
 let invalidField;
+let previewUrls = [];
 
 function clearError() {
   error.hidden = true;
@@ -39,16 +41,65 @@ form.addEventListener("input", event => {
   if (event.target === invalidField) clearError();
 });
 
-photos.addEventListener("change", () => {
+function clearPreviews() {
+  previewUrls.forEach(url => URL.revokeObjectURL(url));
+  previewUrls = [];
+  fileList.replaceChildren();
+}
+
+function showPreviews() {
+  clearError();
+  clearPreviews();
+  const message = photoError();
+  if (message) {
+    photos.value = "";
+    showError(message, "photos");
+    return;
+  }
+  if (!photos.files.length) return;
   const list = document.createElement("ul");
-  for (const file of photos.files) {
+  list.className = "previews";
+  for (const [index, file] of Array.from(photos.files).entries()) {
     const item = document.createElement("li");
-    item.textContent = file.name;
+    const image = document.createElement("img");
+    image.alt = "";
+    image.src = URL.createObjectURL(file);
+    previewUrls.push(image.src);
+    const name = document.createElement("span");
+    name.textContent = file.name;
+    const remove = document.createElement("button");
+    remove.className = "secondary";
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", "Remove " + file.name);
+    remove.addEventListener("click", () => {
+      const remaining = new DataTransfer();
+      Array.from(photos.files).forEach((selected, position) => {
+        if (position !== index) remaining.items.add(selected);
+      });
+      photos.files = remaining.files;
+      showPreviews();
+      photos.focus();
+    });
+    item.append(image, name, remove);
     list.append(item);
   }
-  fileList.replaceChildren(...(list.children.length ? [list] : []));
-  const message = photoError();
-  if (message) showError(message, "photos");
+  fileList.append(list);
+}
+
+photos.addEventListener("change", showPreviews);
+picker.addEventListener("dragover", event => {
+  event.preventDefault();
+  picker.classList.add("dragging");
+});
+picker.addEventListener("dragleave", () => picker.classList.remove("dragging"));
+picker.addEventListener("drop", event => {
+  event.preventDefault();
+  picker.classList.remove("dragging");
+  if (!submit.disabled && event.dataTransfer.files.length) {
+    photos.files = event.dataTransfer.files;
+    showPreviews();
+  }
 });
 
 form.addEventListener("submit", async event => {
@@ -77,7 +128,7 @@ form.addEventListener("submit", async event => {
     returnCode.hidden = !data.code;
     receiptCode.textContent = data.code || "";
     form.reset();
-    fileList.replaceChildren();
+    clearPreviews();
     form.hidden = true;
     receipt.hidden = false;
     document.querySelector("#receipt-heading").focus();

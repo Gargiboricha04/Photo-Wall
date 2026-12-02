@@ -1,6 +1,6 @@
 # Visitor Photo Slideshow
 
-Visitors enter a name, choose photos, and confirm permission to show them on a shared screen. An open slideshow picks up the upload automatically and displays each photo for eight seconds by default. Returning visitors use their saved code to include their earlier photos.
+Photo Wall is a visitor photo slideshow. Visitors enter a name, choose or drop photos, review their selection, and confirm permission to show them on a shared screen. An open slideshow picks up the upload automatically and displays each photo for eight seconds by default. Returning visitors use their saved code to include their earlier photos. The same code opens **My photos**, where they can remove individual photos or withdraw consent and remove all saved photos.
 
 ## Run locally
 
@@ -26,6 +26,6 @@ For a phone or TV on the same trusted network, copy `.env.example` to `.env`, se
 .\.venv\Scripts\python -m unittest -v
 ```
 
-The tests cover first and returning visits, persistence, consent, invalid uploads, metadata removal, expiry, and simultaneous uploads. Use synthetic photos for demos when possible.
+The tests cover first and returning visits, persistence, consent, invalid uploads, metadata removal, expiry, simultaneous uploads, private photo access, and consent withdrawal. Use synthetic photos for demos when possible.
 
 See [Assumptions](ASSUMPTIONS.md), [Architecture](ARCHITECTURE.md), and the [AI log](AI_LOG.md).

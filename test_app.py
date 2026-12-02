@@ -151,6 +151,32 @@ class SlideshowTest(unittest.TestCase):
         self.assertEqual(frames[2], frames[3])
         self.assertNotEqual(frames[0], frames[2])
 
+    def test_private_library_and_withdrawal_update_the_slideshow(self):
+        self.assertEqual(self.client.get("/manage").status_code, 200)
+        code = self.visit(photos=[picture("red"), picture("green")]).json["code"]
+        other_code = self.visit("Second visitor", photos=[picture("blue")]).json["code"]
+
+        def library(action, photo="", name="Casey", key=code):
+            return self.client.post(f"/api/library/{photo}", data={"name": name, "code": key, "action": action})
+
+        self.assertEqual(library("list", key="0" * 12).status_code, 403)
+        newest, oldest = library("list").json["photos"]
+        self.assertEqual(library("view", oldest).mimetype, "image/jpeg")
+        self.assertEqual(library("view", oldest).headers["Cache-Control"], "no-store")
+        self.assertEqual(library("remove", oldest, "Second visitor", other_code).status_code, 404)
+        active = self.next_slide()["slide"]
+        self.assertEqual(self.photo(active).status_code, 200)
+        self.assertEqual(library("remove", oldest).status_code, 200)
+        self.assertEqual(self.photo(active).status_code, 404)
+        self.assertEqual(library("list").json["photos"], [newest])
+        self.assertEqual(library("withdraw").status_code, 200)
+        self.assertEqual(library("list").status_code, 403)
+        self.assertEqual(self.visit(code=code).status_code, 400)
+        image = self.photo(self.next_slide()["slide"])
+        with Image.open(io.BytesIO(image.data)) as photo:
+            red, _, blue = photo.getpixel((0, 0))
+            self.assertGreater(blue, red)
+
 
 if __name__ == "__main__":
     unittest.main()

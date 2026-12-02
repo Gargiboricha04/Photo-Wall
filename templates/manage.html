@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Photos · Photo Wall{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='manage.js') }}" defer></script>{% endblock %}
+{% block nav %}
+<nav aria-label="Photo Wall">
+  <a class="nav-link" href="{{ url_for('upload_page') }}">Upload photos</a>
+  <a class="nav-link nav-accent" href="{{ url_for('display_page') }}">Slideshow</a>
+</nav>
+{% endblock %}
+{% block content %}
+<main class="manage-layout">
+  <h1>My photos</h1>
+  <form id="library-form" class="upload-panel" action="{{ url_for('photo_library') }}" method="post">
+    <p class="manage-hint">Use your name and return code to see and remove photos you’ve shared.</p>
+    <div class="field">
+      <label for="name">Your name</label>
+      <input type="text" id="name" name="name" maxlength="80" autocomplete="off" required>
+    </div>
+    <div class="field">
+      <label for="code">Return code</label>
+      <input type="password" id="code" name="code" minlength="12" maxlength="12" autocomplete="off" required>
+    </div>
+    <button class="primary" type="submit">View my photos</button>
+  </form>
+  <p id="library-error" class="error" role="alert" hidden></p>
+  <p id="library-status" role="status"></p>
+  <section id="library" class="upload-panel" aria-label="Your saved photos" hidden>
+    <div class="library-toolbar">
+      <h2>Your saved photos</h2>
+      <button id="sign-out" class="secondary" type="button">Close photos</button>
+    </div>
+    <ul id="library-photos" class="previews"></ul>
+    <button id="withdraw" class="secondary danger" type="button">Withdraw consent and remove all photos</button>
+  </section>
+  <dialog id="confirm-action" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-details"></p>
+      <div class="dialog-actions">
+        <button class="secondary" value="cancel" autofocus>Cancel</button>
+        <button id="confirm-button" class="secondary danger" value="confirmed">Remove</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+{% endblock %}

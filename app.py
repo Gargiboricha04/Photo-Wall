@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS visitors (
     code_hash TEXT NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS photos (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     visitor_id INTEGER NOT NULL REFERENCES visitors(id),
     jpeg BLOB NOT NULL
 );
@@ -82,7 +82,9 @@ def create_app(database=None, slide_seconds=8):
     @app.after_request
     def headers(response):
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; form-action 'self'"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; form-action 'self'"
+        )
         if request.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -104,6 +106,59 @@ def create_app(database=None, slide_seconds=8):
     def display_page():
         return render_template("display.html")
 
+    @app.get("/manage")
+    def manage_page():
+        return render_template("manage.html")
+
+    def find_visitor(db, name, code):
+        if not re.fullmatch(r"[0-9A-F]{12}", code):
+            return None
+        row = db.execute(
+            "SELECT id FROM visitors WHERE name_key = ? AND code_hash = ?",
+            (name.casefold(), hashlib.sha256(code.encode()).hexdigest()),
+        ).fetchone()
+        return row[0] if row else None
+
+    @app.post("/api/library/", defaults={"photo_id": None})
+    @app.post("/api/library/<int:photo_id>")
+    def photo_library(photo_id):
+        name = " ".join(request.form.get("name", "").split())
+        code = request.form.get("code", "").strip().upper()
+        action = request.form.get("action", "")
+        with closing(connect()) as db, db:
+            if action in ("remove", "withdraw"):
+                db.execute("BEGIN IMMEDIATE")
+            visitor_id = find_visitor(db, name, code)
+            if visitor_id is None:
+                return jsonify(error="That name and return code did not match."), 403
+
+            if action == "withdraw" and photo_id is None:
+                db.execute("DELETE FROM queue WHERE photo_id IN (SELECT id FROM photos WHERE visitor_id = ?)", (visitor_id,))
+                db.execute("DELETE FROM photos WHERE visitor_id = ?", (visitor_id,))
+                db.execute("DELETE FROM visitors WHERE id = ?", (visitor_id,))
+                return jsonify()
+
+            if photo_id is None:
+                ids = db.execute("SELECT id FROM photos WHERE visitor_id = ? ORDER BY id DESC", (visitor_id,))
+                return jsonify(photos=[row[0] for row in ids])
+
+            if action == "remove":
+                db.execute(
+                    "DELETE FROM queue WHERE photo_id IN (SELECT id FROM photos WHERE id = ? AND visitor_id = ?)",
+                    (photo_id, visitor_id),
+                )
+                removed = db.execute("DELETE FROM photos WHERE id = ? AND visitor_id = ?", (photo_id, visitor_id))
+                if not removed.rowcount:
+                    return jsonify(error="That photo is no longer available."), 404
+                return jsonify()
+
+            row = db.execute(
+                "SELECT jpeg FROM photos WHERE id = ? AND visitor_id = ?", (photo_id, visitor_id)
+            ).fetchone()
+            if row is None:
+                return jsonify(error="That photo is no longer available."), 404
+            return app.response_class(row[0], mimetype="image/jpeg")
+
     @app.post("/api/visits")
     def upload_visit():
         name = " ".join(request.form.get("name", "").split())
@@ -120,18 +175,6 @@ def create_app(database=None, slide_seconds=8):
 
         new_code = not code
         code = code or secrets.token_hex(6).upper()
-        code_hash = hashlib.sha256(code.encode()).hexdigest()
-        if new_code:
-            visitor_id = None
-        else:
-            with closing(connect()) as db:
-                match = db.execute(
-                    "SELECT id FROM visitors WHERE name_key = ? AND code_hash = ?", (name.casefold(), code_hash)
-                ).fetchone()
-            if match is None:
-                return jsonify(error="That name and return code did not match.", field="code"), 400
-            visitor_id = match[0]
-
         try:
             photos = [normalize_photo(upload) for upload in files]
         except ValueError as error:
@@ -141,8 +184,13 @@ def create_app(database=None, slide_seconds=8):
             db.execute("BEGIN IMMEDIATE")
             if new_code:
                 visitor_id = db.execute(
-                    "INSERT INTO visitors (name_key, code_hash) VALUES (?, ?)", (name.casefold(), code_hash)
+                    "INSERT INTO visitors (name_key, code_hash) VALUES (?, ?)",
+                    (name.casefold(), hashlib.sha256(code.encode()).hexdigest()),
                 ).lastrowid
+            else:
+                visitor_id = find_visitor(db, name, code)
+                if visitor_id is None:
+                    return jsonify(error="That name and return code did not match.", field="code"), 400
             previous = [
                 row[0] for row in db.execute("SELECT id FROM photos WHERE visitor_id = ? ORDER BY id", (visitor_id,))
             ]

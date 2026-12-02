@@ -1,12 +1,17 @@
 {% extends "base.html" %}
 {% block script %}<script src="{{ url_for('static', filename='upload.js') }}" defer></script>{% endblock %}
-{% block nav %}<a class="nav-link" href="{{ url_for('display_page') }}">Open slideshow</a>{% endblock %}
+{% block nav %}
+<nav aria-label="Photo Wall">
+  <a class="nav-link" href="{{ url_for('manage_page') }}">My photos</a>
+  <a class="nav-link nav-accent" href="{{ url_for('display_page') }}">Slideshow</a>
+</nav>
+{% endblock %}
 {% block content %}
 <main class="upload-layout">
   <section class="intro" aria-labelledby="page-heading">
+    <h1 id="page-heading">Put it on <br>the wall.</h1>
+    <p>Upload photos to the shared slideshow. Your name stays private.</p>
     <div class="intro-art" aria-hidden="true"><span class="photo-mark"></span></div>
-    <h1 id="page-heading">Share a photo.</h1>
-    <p>Send your photos to the slideshow on the shared screen.</p>
   </section>
 
   <section class="upload-panel" aria-labelledby="upload-heading">
@@ -27,7 +32,7 @@
         <label class="picker" for="photos">
           <input id="photos" name="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                  aria-labelledby="picker-text" aria-describedby="photo-hint file-list" multiple required>
-          <span id="picker-text" class="picker-text">Choose photos</span>
+          <span id="picker-text" class="picker-text">Choose or drop photos</span>
           <span id="photo-hint" class="hint">Up to 5 JPG, PNG, or WebP photos, 5 MB each</span>
         </label>
         <div id="file-list" class="file-list" aria-live="polite"></div>
