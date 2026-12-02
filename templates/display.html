@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Display · Visitor Photo Slideshow{% endblock %}
+{% block page_class %}display-page{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='display.js') }}" defer></script>{% endblock %}
+{% block nav %}<a class="nav-link" href="{{ url_for('upload_page') }}">Upload photos</a>{% endblock %}
+{% block content %}
+<main class="screen">
+  <div id="idle" class="idle" role="status">
+    <span class="photo-mark" aria-hidden="true"></span>
+    <h1 id="display-status">Waiting for photos</h1>
+    <p id="display-detail">New uploads will appear here automatically.</p>
+  </div>
+  <img id="slide" alt="Photo from a visitor" hidden>
+</main>
+{% endblock %}

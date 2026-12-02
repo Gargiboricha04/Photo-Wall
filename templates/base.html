@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Visitor Photo Slideshow{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block script %}{% endblock %}
+</head>
+<body class="{% block page_class %}{% endblock %}">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('upload_page') }}"><span class="photo-mark" aria-hidden="true"></span>Visitor Photo Slideshow</a>
+      {% block nav %}{% endblock %}
+    </div>
+  </header>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,170 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #1c2035;
+  background: #f5f5fa;
+  --muted: #50566e;
+  --accent: #5036b2;
+  --accent-dark: #3c278e;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #8064ed; outline-offset: 4px; }
+a { color: inherit; }
+p { line-height: 1.55; }
+
+.topbar { background: white; border-bottom: 1px solid #dfdfec; }
+.topbar-inner {
+  max-width: 76rem;
+  min-height: 4.5rem;
+  padding: .6rem clamp(1rem, 4vw, 2.5rem);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.brand { display: inline-flex; align-items: center; gap: .7rem; font-weight: 750; text-decoration: none; }
+.nav-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .45rem .8rem;
+  border: 1px solid #cfc9e5;
+  border-radius: .65rem;
+  color: var(--accent-dark);
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.nav-link:hover { background: #eeebfa; }
+.photo-mark {
+  width: 1.5rem;
+  height: 1.25rem;
+  flex: none;
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid currentColor;
+  border-radius: .27rem;
+  color: var(--accent);
+}
+.photo-mark::before, .photo-mark::after { content: ""; position: absolute; background: currentColor; }
+.photo-mark::before { width: 20%; aspect-ratio: 1; border-radius: 50%; left: 13%; top: 15%; }
+.photo-mark::after { width: 73%; aspect-ratio: 1; right: -4%; bottom: -54%; transform: rotate(45deg); border-radius: 12%; }
+
+.upload-layout {
+  width: min(72rem, 100% - 2 * clamp(1rem, 4vw, 2.5rem));
+  margin: clamp(1.5rem, 5vw, 4rem) auto;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  border: 1px solid #dfdfec;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 .85rem 2.5rem #24204d0c;
+}
+.intro, .upload-panel { min-width: 0; padding: clamp(1.5rem, 4vw, 3.2rem); }
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: white;
+  background: radial-gradient(ellipse at top right, #49358e, #252045 68%);
+}
+.intro-art {
+  width: 5rem;
+  height: 5rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid #dcd4ff70;
+  background: #dcd4ff13;
+  border-radius: 1.25rem;
+  margin-bottom: clamp(1.3rem, 5vw, 4rem);
+}
+.intro .photo-mark, .idle .photo-mark { width: 2.6rem; height: 2.1rem; color: #cdbdff; }
+.intro h1 {
+  font-size: clamp(2.4rem, 5vw, 4.55rem);
+  line-height: 1.02;
+  letter-spacing: -.065em;
+  margin: 0;
+}
+.intro p { color: #e0daf5; max-width: 29ch; }
+.intro > p { font-size: clamp(1rem, 1.65vw, 1.2rem); margin: .95rem 0 2rem; }
+.intro-note { margin-top: auto; padding-top: 1.2rem; border-top: 1px solid #dcd4ff55; width: 100%; }
+.intro-note p { margin: .32rem 0 0; max-width: 37ch; }
+.upload-panel h2 { margin: 0 0 1.35rem; font-size: 1.65rem; line-height: 1.2; letter-spacing: -.035em; }
+.field { margin-bottom: 1.12rem; }
+.field label, .picker-text { font-weight: 700; }
+.optional { color: var(--muted); font-weight: 400; font-size: .875rem; margin-left: .35rem; }
+.field input[type="text"] {
+  display: block;
+  width: 100%;
+  min-height: 2.85rem;
+  margin-top: .35rem;
+  padding: .65rem .75rem;
+  border: 1px solid #abaac1;
+  border-radius: .55rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+.hint { display: block; margin: .3rem 0 0; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.picker {
+  position: relative;
+  display: block;
+  background: #f7f5ff;
+  border: 1px dashed #8370ba;
+  border-radius: .75rem;
+  padding: 1.15rem .75rem;
+  text-align: center;
+}
+.picker:hover { background: #eee9ff; }
+.picker:focus-within { outline: 3px solid #8064ed; outline-offset: 4px; }
+.picker input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.picker-text { display: block; color: var(--accent-dark); }
+.file-list { color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.file-list ul { margin: .55rem 0 0; padding-left: 1.2rem; }
+.consent { display: flex; gap: .65rem; align-items: flex-start; line-height: 1.45; cursor: pointer; }
+.consent input { flex: none; width: 1.2rem; height: 1.2rem; margin: .15rem 0 0; accent-color: var(--accent); }
+.error { color: #9b1c36; margin: .85rem 0 0; font-weight: 650; }
+[aria-invalid="true"], .picker:has([aria-invalid="true"]) { border-color: #9b1c36; }
+.primary {
+  width: 100%;
+  min-height: 3.1rem;
+  margin-top: 1.2rem;
+  border: 0;
+  border-radius: .65rem;
+  padding: .65rem 1rem;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.primary:hover { background: var(--accent-dark); }
+.primary:disabled { opacity: .72; cursor: wait; }
+.code-card { border: 1px solid #d8cef7; border-radius: .75rem; background: #f6f3ff; padding: 1rem; }
+.code-card code { display: block; font-size: 1.45rem; letter-spacing: .06em; color: var(--accent-dark); margin: .45rem 0; }
+
+.display-page { color-scheme: dark; color: white; background: #161326; min-height: 100dvh; display: flex; flex-direction: column; }
+.display-page .topbar { background: #211c35; border-color: #3f375b; }
+.display-page .topbar .photo-mark, .display-page .nav-link { color: #e5dcff; }
+.display-page .nav-link { border-color: #6e6487; }
+.display-page .nav-link:hover { background: #393052; }
+.display-page .topbar-inner { max-width: none; }
+.screen { flex: 1; display: grid; place-items: center; position: relative; min-height: 65vh; }
+.screen img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.idle { text-align: center; padding: 1.5rem; }
+.idle h1 { margin: .8rem 0 0; font-size: clamp(1.8rem, 5vw, 3.2rem); letter-spacing: -.045em; }
+.idle p { margin: .55rem 0; color: #ddd6f2; }
+
+@media (max-width: 700px) {
+  .upload-layout { grid-template-columns: 1fr; }
+  .intro-art { display: none; }
+  .intro > p { margin-bottom: 1rem; max-width: none; }
+  .intro-note { padding-top: .85rem; }
+}
