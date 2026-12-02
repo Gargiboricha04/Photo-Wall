@@ -7,10 +7,6 @@
     <div class="intro-art" aria-hidden="true"><span class="photo-mark"></span></div>
     <h1 id="page-heading">Share a photo.</h1>
     <p>Send your photos to the slideshow on the shared screen.</p>
-    <div class="intro-note">
-      <strong>Been here before?</strong>
-      <p>Enter the same name and your return code to play your previous photos again.</p>
-    </div>
   </section>
 
   <section class="upload-panel" aria-labelledby="upload-heading">
@@ -25,13 +21,13 @@
         <label for="code">Return code <span class="optional">Optional</span></label>
         <input id="code" name="code" type="text" maxlength="12" autocomplete="off" spellcheck="false"
                autocapitalize="characters" aria-describedby="code-hint">
-        <p id="code-hint" class="hint">Leave blank on your first visit.</p>
+        <p id="code-hint" class="hint">Leave blank on your first visit. Use the same name and code to replay earlier photos.</p>
       </div>
       <div class="field">
         <label class="picker" for="photos">
           <input id="photos" name="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                 aria-describedby="photo-hint file-list" multiple required>
-          <span class="picker-text">Choose photos</span>
+                 aria-labelledby="picker-text" aria-describedby="photo-hint file-list" multiple required>
+          <span id="picker-text" class="picker-text">Choose photos</span>
           <span id="photo-hint" class="hint">Up to 5 JPG, PNG, or WebP photos, 5 MB each</span>
         </label>
         <div id="file-list" class="file-list" aria-live="polite"></div>
